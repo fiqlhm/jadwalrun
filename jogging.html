@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program Lari Malam 90 Menit</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        card: '#1e293b',
+                        primary: '#3b82f6',
+                        accent: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #020617; color: #f8fafc; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: all 0.2s ease-out; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative pb-20">
+
+    <!-- Header -->
+    <header class="bg-card/50 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-400 to-accent text-transparent bg-clip-text">jadwal run</h1>
+                <p class="text-xs sm:text-sm text-slate-400 flex items-center mt-1">
+                    <i data-lucide="clock" class="w-3 h-3 mr-1"></i> 19:00 - 20:30 (lower intensity mengingat suda lama g lari)
+                </p>
+            </div>
+            <div class="text-right hidden sm:block">
+                <span class="text-sm text-slate-400">Progres Mingguan</span>
+                <div class="text-lg font-bold text-accent" id="progress-text">0/7 Selesai</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 sm:hidden flex justify-between items-center bg-card p-4 rounded-xl border border-slate-800">
+            <span class="text-sm text-slate-300">Progres Minggu Ini</span>
+            <span class="font-bold text-accent" id="progress-text-mobile">0/7 Hari</span>
+        </div>
+
+        <h2 class="text-lg font-semibold mb-4 text-slate-200 flex items-center">
+            <i data-lucide="calendar-days" class="w-5 h-5 mr-2 text-primary"></i> Jadwal Latihan Mingguan
+        </h2>
+
+        <!-- Schedule Grid -->
+        <div id="schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <!-- Cards will be injected by JavaScript -->
+        </div>
+
+        <!-- Strategy Section -->
+        <h2 class="text-lg font-semibold mt-12 mb-4 text-slate-200 flex items-center">
+            <i data-lucide="lightbulb" class="w-5 h-5 mr-2 text-yellow-500"></i> Strategi Penting (Wajib Dibaca)
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-card p-5 rounded-xl border border-slate-800">
+                <h3 class="font-semibold text-blue-400 mb-2 flex items-center"><i data-lucide="pie-chart" class="w-4 h-4 mr-2"></i> Aturan 80/20</h3>
+                <p class="text-sm text-slate-400">80% lari harus di intensitas rendah (Easy/Long Run). 20% di intensitas tinggi (Interval/Tempo). Jangan ngebut tiap hari!</p>
+            </div>
+            <div class="bg-card p-5 rounded-xl border border-slate-800">
+                <h3 class="font-semibold text-blue-400 mb-2 flex items-center"><i data-lucide="droplet" class="w-4 h-4 mr-2"></i> Hidrasi Malam</h3>
+                <p class="text-sm text-slate-400">Minum 250-500ml air 1 jam sebelum jam 7 malam. Cuaca pesisir membuatmu tetap berkeringat banyak di malam hari.</p>
+            </div>
+            <div class="bg-card p-5 rounded-xl border border-slate-800">
+                <h3 class="font-semibold text-blue-400 mb-2 flex items-center"><i data-lucide="trending-up" class="w-4 h-4 mr-2"></i> Progresi 10%</h3>
+                <p class="text-sm text-slate-400">Jangan naikkan jarak atau durasi lebih dari 10% setiap minggunya untuk mencegah cedera sendi dan tulang.</p>
+            </div>
+            <div class="bg-card p-5 rounded-xl border border-slate-800">
+                <h3 class="font-semibold text-blue-400 mb-2 flex items-center"><i data-lucide="shield-alert" class="w-4 h-4 mr-2"></i> Keamanan & Nutrisi</h3>
+                <p class="text-sm text-slate-400">Pakai baju terang/reflektor. Jangan makan besar setelah jam 17:30, cukup ganjal dengan pisang jika lapar sebelum lari.</p>
+            </div>
+        </div>
+        
+        <div class="mt-12 text-center text-sm text-slate-500">
+            <button onclick="resetProgress()" class="hover:text-red-400 underline decoration-slate-600 transition-colors">Reset Progres Minggu Ini</button>
+        </div>
+    </main>
+
+    <!-- Modal for Details -->
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center px-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-darker/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-card w-full max-w-lg rounded-2xl border border-slate-700 shadow-2xl relative z-10 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 overflow-y-auto hide-scrollbar">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <span id="modal-day" class="text-xs font-bold uppercase tracking-wider text-primary mb-1 block">Hari</span>
+                        <h2 id="modal-title" class="text-2xl font-bold text-white">Tipe Latihan</h2>
+                    </div>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-white bg-slate-800 p-2 rounded-full transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <div class="flex gap-4 mb-6 text-sm">
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300 flex items-center">
+                        <i data-lucide="clock" class="w-4 h-4 mr-2 text-slate-400"></i>
+                        <span id="modal-duration">0 Menit</span>
+                    </div>
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-slate-300 flex items-center">
+                        <i data-lucide="activity" class="w-4 h-4 mr-2 text-slate-400"></i>
+                        <span id="modal-intensity">Intensitas</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-400 mb-2 uppercase tracking-wide">Fokus Latihan</h3>
+                        <p id="modal-focus" class="text-slate-200 text-sm leading-relaxed"></p>
+                    </div>
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-primary mb-3 uppercase tracking-wide">Menu Detail</h3>
+                        <ul id="modal-menu" class="space-y-3 text-sm text-slate-300 list-disc pl-4 marker:text-primary">
+                            <!-- Menu items injected here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-slate-700 bg-slate-800/50 flex justify-end">
+                <button id="modal-action-btn" class="w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-blue-600 text-white font-medium rounded-xl transition-colors flex items-center justify-center">
+                    <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                    <span>Tandai Selesai</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Jadwal Lari
+        const scheduleData = [
+            {
+                day: 'Senin',
+                type: 'Strength & Core',
+                duration: '30 Menit',
+                intensity: 'Rendah',
+                color: 'text-emerald-400',
+                bgColor: 'bg-emerald-400/10',
+                borderColor: 'border-emerald-500/30',
+                icon: 'dumbbell',
+                focus: 'Pemulihan aktif dan penguatan otot pendorong lari.',
+                menu: [
+                    'Pemanasan dinamis ringan (5 menit)',
+                    'Latihan Beban Tubuh (20 menit):',
+                    '- Squat (3 set x 15 repetisi)',
+                    '- Forward Lunges (3 set x 10/kaki)',
+                    '- Plank (3 set x 30-45 detik)',
+                    'Peregangan ringan untuk pemulihan (5 menit)'
+                ]
+            },
+            {
+                day: 'Selasa',
+                type: 'Interval Training',
+                duration: '60 Menit',
+                intensity: 'Sangat Tinggi',
+                color: 'text-red-400',
+                bgColor: 'bg-red-400/10',
+                borderColor: 'border-red-500/30',
+                icon: 'zap',
+                focus: 'Meningkatkan kecepatan maksimal (Speed) dan kapasitas oksigen paru-paru (VO2 Max).',
+                menu: [
+                    'Jalan cepat/Jogging sangat pelan untuk pemanasan (10 menit)',
+                    'Lari cepat / sprint ringan sekitar 80-90% tenaga (1 Menit)',
+                    'Jalan kaki / jogging sangat pelan untuk pemulihan napas (1.5 Menit)',
+                    'Ulangi siklus Lari Cepat + Jalan ini sebanyak 6 hingga 8 set',
+                    'Jogging pelan dan peregangan statis untuk pendinginan (10 menit)'
+                ]
+            },
+            {
+                day: 'Rabu',
+                type: 'Easy Run',
+                duration: '45-50 Menit',
+                intensity: 'Rendah',
+                color: 'text-green-400',
+                bgColor: 'bg-green-400/10',
+                borderColor: 'border-green-500/30',
+                icon: 'leaf',
+                focus: 'Membangun basis aerobik dan membantu otot recovery aktif setelah interval kemarin.',
+                menu: [
+                    'Lari dengan tempo sangat santai selama 30-40 menit non-stop',
+                    'Patokan intensitas: Kamu masih bisa berbicara atau bernyanyi tanpa terputus (Conversational Pace)',
+                    'Jangan memaksakan kecepatan, fokus pada detak jantung yang stabil',
+                    'Pemanasan & Pendinginan masing-masing 5 menit'
+                ]
+            },
+            {
+                day: 'Kamis',
+                type: 'Tempo Run',
+                duration: '60 Menit',
+                intensity: 'Tinggi',
+                color: 'text-orange-400',
+                bgColor: 'bg-orange-400/10',
+                borderColor: 'border-orange-500/30',
+                icon: 'timer',
+                focus: 'Meningkatkan ambang laktat. Tubuh akan belajar berlari cepat lebih lama tanpa cepat pegal.',
+                menu: [
+                    'Jogging santai untuk pemanasan (10 menit)',
+                    'Lari dengan kecepatan Comfortably Hard selama 20 - 30 menit non-stop.',
+                    'Patokan tempo: Napas terasa lebih cepat, tidak bisa ngobrol santai, tapi kecepatan ini bisa kamu pertahankan.',
+                    'Jogging pelan untuk pendinginan (10 menit)'
+                ]
+            },
+            {
+                day: 'Jumat',
+                type: 'Istirahat Total',
+                duration: '0 Menit',
+                intensity: '-',
+                color: 'text-slate-400',
+                bgColor: 'bg-slate-800',
+                borderColor: 'border-slate-700',
+                icon: 'bed-double',
+                focus: 'Pemulihan sel-sel otot. Hari ini adalah saat dimana tubuhmu beradaptasi menjadi lebih kuat.',
+                menu: [
+                    'Tidak ada aktivitas lari.',
+                    'Fokus tidur yang cukup (7-8 jam).',
+                    'Makan makanan bergizi tinggi protein untuk perbaikan otot.',
+                    'Bisa melakukan peregangan sangat ringan jika badan terasa kaku.'
+                ]
+            },
+            {
+                day: 'Sabtu',
+                type: 'Easy Run / Cross-Training',
+                duration: '40 Menit',
+                intensity: 'Rendah',
+                color: 'text-teal-400',
+                bgColor: 'bg-teal-400/10',
+                borderColor: 'border-teal-500/30',
+                icon: 'bike',
+                focus: 'Menjaga otot tetap aktif tanpa membebaninya menjelang Long Run di hari Minggu.',
+                menu: [
+                    'Pilihan 1: Lari sangat santai (Recovery Pace) selama 30 menit.',
+                    'Pilihan 2: Bersepeda santai, berenang, atau sekadar jalan kaki cepat.',
+                    'Jaga detak jantung tetap rendah.',
+                    'Lakukan peregangan dinamis.'
+                ]
+            },
+            {
+                day: 'Minggu',
+                type: 'Long Run',
+                duration: '75-90 Menit',
+                intensity: 'Sedang',
+                color: 'text-blue-400',
+                bgColor: 'bg-blue-400/10',
+                borderColor: 'border-blue-500/30',
+                icon: 'route',
+                focus: 'Membangun daya tahan fisik murni (Endurance) dan membakar lemak dominan.',
+                menu: [
+                    'Lari dengan jarak terjauh dalam seminggu.',
+                    'PENTING: Jaga kecepatan tetap pelan dan sangat konsisten dari kilometer pertama sampai akhir.',
+                    'Minggu 1: Coba targetkan lari non-stop 50 menit.',
+                    'Naikkan durasi 5-10 menit di minggu-minggu berikutnya sampai menyentuh durasi 80-90 menit.',
+                    'Siapkan air minum jika memungkinkan, atau lari dengan rute yang berputar melewati tempat minum.'
+                ]
+            }
+        ];
+
+        // State Management
+        let completedDays = JSON.parse(localStorage.getItem('runningProgress')) || [];
+        let currentModalDayIndex = null;
+
+        // Render Cards
+        function renderSchedule() {
+            const grid = document.getElementById('schedule-grid');
+            grid.innerHTML = '';
+            
+            scheduleData.forEach((day, index) => {
+                const isCompleted = completedDays.includes(index);
+                const borderClass = isCompleted ? 'border-primary' : day.borderColor;
+                const opacityClass = isCompleted ? 'opacity-60' : 'opacity-100';
+                
+                const card = `
+                    <div class="bg-card rounded-2xl p-5 border ${borderClass} hover:border-slate-500 transition-all cursor-pointer relative group ${opacityClass}" 
+                         onclick="openModal(${index})">
+                        
+                        ${isCompleted ? `
+                        <div class="absolute -top-3 -right-3 bg-primary text-white rounded-full p-1 shadow-lg z-10">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </div>` : ''}
+
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-white">${day.day}</h3>
+                                <div class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold ${day.bgColor} ${day.color} mt-2 border ${day.borderColor}">
+                                    <i data-lucide="${day.icon}" class="w-3 h-3 mr-1"></i>
+                                    ${day.type}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center text-sm text-slate-400 mb-4 mt-4">
+                            <i data-lucide="clock" class="w-4 h-4 mr-1.5"></i> ${day.duration}
+                        </div>
+                        
+                        <p class="text-sm text-slate-300 line-clamp-2">${day.focus}</p>
+                        
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center">
+                            <span class="text-xs font-medium text-slate-500">Klik untuk menu detail</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-white transition-colors"></i>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+            
+            lucide.createIcons();
+            updateProgressText();
+        }
+
+        // Modal Logic
+        function openModal(index) {
+            currentModalDayIndex = index;
+            const data = scheduleData[index];
+            const isCompleted = completedDays.includes(index);
+            
+            document.getElementById('modal-day').innerText = data.day;
+            document.getElementById('modal-title').innerText = data.type;
+            document.getElementById('modal-title').className = `text-2xl font-bold ${data.color}`;
+            
+            document.getElementById('modal-duration').innerText = data.duration;
+            document.getElementById('modal-intensity').innerText = data.intensity;
+            document.getElementById('modal-focus').innerText = data.focus;
+            
+            const menuHtml = data.menu.map(item => `<li>${item}</li>`).join('');
+            document.getElementById('modal-menu').innerHTML = menuHtml;
+            
+            const actionBtn = document.getElementById('modal-action-btn');
+            if (isCompleted) {
+                actionBtn.innerHTML = '<i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i> Batal Selesai';
+                actionBtn.className = 'w-full sm:w-auto px-6 py-2.5 border border-slate-600 hover:bg-slate-700 text-slate-300 font-medium rounded-xl transition-colors flex items-center justify-center';
+            } else {
+                actionBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 mr-2"></i> Tandai Selesai';
+                actionBtn.className = 'w-full sm:w-auto px-6 py-2.5 bg-primary hover:bg-blue-600 text-white font-medium rounded-xl transition-colors flex items-center justify-center';
+            }
+            
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Re-render icons inside modal dynamically
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalDayIndex = null;
+        }
+
+        // Toggle Progress
+        document.getElementById('modal-action-btn').addEventListener('click', () => {
+            if (currentModalDayIndex !== null) {
+                const index = completedDays.indexOf(currentModalDayIndex);
+                if (index > -1) {
+                    completedDays.splice(index, 1); // Remove
+                } else {
+                    completedDays.push(currentModalDayIndex); // Add
+                }
+                
+                localStorage.setItem('runningProgress', JSON.stringify(completedDays));
+                renderSchedule();
+                closeModal();
+            }
+        });
+
+        function updateProgressText() {
+            const text = `${completedDays.length}/7 Selesai`;
+            document.getElementById('progress-text').innerText = text;
+            document.getElementById('progress-text-mobile').innerText = text;
+        }
+
+        function resetProgress() {
+            if(confirm("Apakah kamu yakin ingin mereset progres minggu ini?")) {
+                completedDays = [];
+                localStorage.setItem('runningProgress', JSON.stringify(completedDays));
+                renderSchedule();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSchedule();
+        });
+
+    </script>
+</body>
+</html>
